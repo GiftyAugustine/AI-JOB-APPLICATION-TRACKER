@@ -1,0 +1,32 @@
+# Starts the whole backend with one command:  docker compose up --build
+services:
+  db:
+    image: postgres:16-alpine   # smaller image (~half the size of postgres:16)
+    environment:
+      POSTGRES_USER: tracker
+      POSTGRES_PASSWORD: tracker      # fine for local dev only
+      POSTGRES_DB: tracker
+    ports:
+      - "5432:5432"                   # host:container, so you can also connect from your laptop
+    volumes:
+      - pgdata:/var/lib/postgresql/data   # keeps data when the container is removed
+    healthcheck:                      # Postgres needs a few seconds to start
+      test: ["CMD-SHELL", "pg_isready -U tracker -d tracker"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: ./backend
+    environment:
+      # Inside Docker, the database host is the service name "db", not localhost
+      DATABASE_URL: postgresql+psycopg://tracker:tracker@db:5432/tracker
+      ENVIRONMENT: docker
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy    # wait until the healthcheck above passes
+
+volumes:
+  pgdata:
