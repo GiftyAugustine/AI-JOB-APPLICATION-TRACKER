@@ -76,6 +76,15 @@ docker compose run --rm api python -m eval.run_eval
 ```
 
 <!-- Paste the table from backend/eval/results/latest.md here after a run -->
+| Field | Baseline F1 (prompt v1) | F1 (prompt v2) |
+|---|---|---|
+| required_skills | 0.88 | 0.98 |
+| nice_to_have_skills | 0.95 | 0.97 |
+| all_skills | 0.90 | 0.98 |
+| languages | 0.93 | 1.00 |
+
+10 synonym-heavy, partly German postings, model `openai/gpt-oss-20b` via Groq. Prompt v2 added rules for the three error patterns found in the baseline run (phrases instead of skill names, technologies outside the requirements section, optional languages). The prompt examples were deliberately not taken from the test set, to avoid data leakage. Run-to-run variation of the same prompt was about ±0.02 F1. Since the prompt was tuned on this same set, results on unseen postings may be lower.
+
 Latest results: see [`backend/eval/results/latest.md`](backend/eval/results/latest.md). Labelling rules: [`backend/eval/README.md`](backend/eval/README.md).
 
 ## Project structure
