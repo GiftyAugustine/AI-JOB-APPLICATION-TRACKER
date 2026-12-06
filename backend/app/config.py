@@ -31,6 +31,14 @@ class Settings(BaseSettings):
     # How long a login token stays valid. Short = safer if a token is stolen.
     access_token_expire_minutes: int = 60
 
+    # --- LLM (new in Milestone 4) ---
+    # Any provider with an OpenAI-compatible API works; only these 3 values change.
+    # Default: Groq (free tier). The key comes from backend/.env, never from code.
+    llm_api_key: str = ""  # empty = AI features switched off (endpoint answers 503)
+    llm_base_url: str = "https://api.groq.com/openai/v1"
+    # Model IDs change over time: copy the exact ID from the provider's console.
+    llm_model: str = "openai/gpt-oss-20b"
+
     # Read a local .env file if one exists; ignore unknown variables.
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 

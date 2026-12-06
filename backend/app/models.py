@@ -8,7 +8,7 @@ into User objects, so we rarely write SQL by hand.
 import enum
 from datetime import date, datetime
 
-from sqlalchemy import Date, DateTime, Enum, ForeignKey, String, Text, func
+from sqlalchemy import Date, DateTime, Enum, ForeignKey, String, Text, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
@@ -99,3 +99,25 @@ class Application(Base):
 
     # The other side of User.applications: application.user gives the owner.
     user: Mapped[User] = relationship(back_populates="applications")
+
+
+class UserSkill(Base):
+    """One skill in a user's profile, e.g. "Python" or "Docker".
+
+    A separate table (instead of one text column with "Python, Docker, ...")
+    is the normalised design: each skill is its own row, so the database can
+    enforce rules on it and we can query it easily.
+    """
+
+    __tablename__ = "user_skills"
+    # The same skill can't appear twice for the same user.
+    # (Two DIFFERENT users can both have "Python", of course.)
+    __table_args__ = (UniqueConstraint("user_id", "name", name="uq_user_skills_user_id_name"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    # Stored as the user typed it ("PostgreSQL"), so it displays nicely.
+    # For comparing, we normalise it (see app/skills.py).
+    name: Mapped[str] = mapped_column(String(100))

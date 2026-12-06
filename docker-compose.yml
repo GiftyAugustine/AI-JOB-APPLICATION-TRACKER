@@ -22,6 +22,11 @@ services:
       # Inside Docker, the database host is the service name "db", not localhost
       DATABASE_URL: postgresql+psycopg://tracker:tracker@db:5432/tracker
       ENVIRONMENT: docker
+    # Secrets like LLM_API_KEY come from backend/.env (not committed to Git).
+    # required: false -> the app still starts if the file doesn't exist.
+    env_file:
+      - path: ./backend/.env
+        required: false
     ports:
       - "8000:8000"
     depends_on:

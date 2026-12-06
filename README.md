@@ -2,7 +2,7 @@
 
 Paste a job posting, let an LLM extract the requirements as structured data, see how well they match your skills, and track every application in one dashboard.
 
-> Status: Milestone 3 (application tracking API) complete. Demo link coming with deployment.
+> Status: Milestone 4 (AI job-posting analysis) complete. Demo link coming with deployment.
 
 ## Tech stack
 
@@ -12,10 +12,14 @@ Paste a job posting, let an LLM extract the requirements as structured data, see
 | Back-end | FastAPI, Python 3.12 |
 | Database | PostgreSQL 16, SQLAlchemy 2, Alembic migrations |
 | Auth | JWT bearer tokens, Argon2 password hashing |
-| AI | LLM structured outputs validated with Pydantic (planned) |
+| AI | LLM via OpenAI-compatible API (default: Groq), strict JSON-schema outputs, Pydantic validation with retry |
 | Quality | pytest, GitHub Actions (planned), Docker Compose |
 
 ## Run locally
+
+1. Copy `.env.example` to `backend/.env` and add your LLM API key (free at https://console.groq.com/keys).
+   Without a key everything works except `/postings/analyze`, which answers 503.
+2. Start:
 
 ```bash
 docker compose up --build
@@ -48,7 +52,20 @@ Tests use an in-memory SQLite database, so they don't touch your real data.
 | PATCH | `/applications/{id}` | Bearer token | Update some fields, e.g. status |
 | DELETE | `/applications/{id}` | Bearer token | Delete an application |
 
+| GET | `/profile/skills` | Bearer token | Your skills |
+| PUT | `/profile/skills` | Bearer token | Replace your skills list |
+| POST | `/postings/analyze` | Bearer token | Paste a job posting → structured requirements + match score |
+
 Every applications query is filtered by the logged-in user: you can never see or change another user's data (other users' items return 404).
+
+## How the AI analysis works
+
+1. The posting text is sent to the LLM with a system prompt and a **JSON schema generated from a Pydantic model** (`JobRequirements`), using the provider's strict structured-output mode.
+2. The reply is **validated again with Pydantic**; an invalid reply is retried once, then the API answers 502.
+3. Skills are **normalised** (`Postgres` → `postgresql`, `k8s` → `kubernetes`) and compared with your profile.
+4. **Match score** = (2 × matched required + matched nice-to-have) / (2 × all required + all nice-to-have).
+
+Tests use a fake LLM, so they run offline, for free, and in CI.
 
 ## Project structure
 
@@ -62,9 +79,13 @@ backend/
 │   ├── schemas.py       # API input/output shapes (Pydantic)
 │   ├── security.py      # password hashing, JWT create/verify
 │   ├── deps.py          # get_current_user dependency
+│   ├── skills.py        # skill normalisation + match score
+│   ├── llm.py           # LLM client: structured output, validation, retry
 │   └── routers/
 │       ├── auth.py          # register, login, me
-│       └── applications.py  # CRUD + stats for applications
+│       ├── applications.py  # CRUD + stats for applications
+│       ├── profile.py       # your skills list
+│       └── postings.py      # AI analysis endpoint
 ├── migrations/          # Alembic database migrations
 └── tests/
 ```
@@ -74,7 +95,7 @@ backend/
 - [x] Milestone 1: project structure, Docker Compose, health endpoints, tests
 - [x] Milestone 2: users table, Alembic migrations, register/login with JWT
 - [x] Milestone 3: applications table and CRUD endpoints (each user sees only their own)
-- [ ] Milestone 4: LLM requirement extraction and skill-gap analysis
+- [x] Milestone 4: LLM requirement extraction and skill-gap analysis
 - [ ] Milestone 5: evaluation set and accuracy metrics
 - [ ] Milestone 6: React front-end and dashboard
 - [ ] Milestone 7: CI with GitHub Actions and cloud deployment

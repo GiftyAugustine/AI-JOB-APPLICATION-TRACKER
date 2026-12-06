@@ -8,8 +8,9 @@ Keeping them apart means we can never accidentally send hashed_password to a
 client: UserRead simply has no such field.
 """
 from datetime import date, datetime
+from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints, model_validator
 
 from app.models import ApplicationStatus
 
@@ -115,3 +116,71 @@ class ApplicationStats(BaseModel):
 
     total: int
     by_status: dict[ApplicationStatus, int]
+
+
+# ======================= Skills profile =======================
+
+# A reusable type: a string, whitespace stripped, 1-100 characters.
+SkillName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+
+
+class SkillsUpdate(BaseModel):
+    """Body of PUT /profile/skills: the COMPLETE new list (PUT = replace)."""
+
+    skills: list[SkillName] = Field(max_length=200)
+
+
+class SkillsRead(BaseModel):
+    skills: list[str]
+
+
+# ======================= Job posting analysis =======================
+
+
+class JobRequirements(BaseModel):
+    """What the LLM must return. This class is ALSO the JSON schema we send
+    to the LLM (JobRequirements.model_json_schema()), so the schema and the
+    validation can never drift apart.
+
+    Rules for the LLM provider's "strict" mode:
+    - every field is required (no defaults below) -> unknown text = ""
+    - no extra fields allowed (extra="forbid" -> additionalProperties: false)
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    job_title: str = Field(description="Job title as written in the posting")
+    company: str = Field(description="Company name, or empty string if not stated")
+    location: str = Field(description="City/country and remote/hybrid info, or empty string")
+    working_hours: str = Field(description="e.g. '20 hours/week', 'full-time', or empty string")
+    languages: list[str] = Field(
+        description="Human languages required, with level if stated, e.g. 'German (B2)'"
+    )
+    required_skills: list[str] = Field(
+        description="Technical skills/tools that are required or must-have"
+    )
+    nice_to_have_skills: list[str] = Field(
+        description="Technical skills/tools described as a plus, nice to have, or preferred"
+    )
+
+
+class PostingInput(BaseModel):
+    """Body of POST /postings/analyze."""
+
+    # min_length: catches empty or accidental pastes.
+    # max_length: limits cost; every character is sent to the paid/limited LLM.
+    text: str = Field(min_length=50, max_length=20000)
+
+
+class SkillMatch(BaseModel):
+    # None when the posting lists no skills at all (a score would be meaningless)
+    score: int | None = Field(description="0-100, required skills count double")
+    matched_required: list[str]
+    missing_required: list[str]
+    matched_nice_to_have: list[str]
+    missing_nice_to_have: list[str]
+
+
+class PostingAnalysis(BaseModel):
+    requirements: JobRequirements
+    match: SkillMatch

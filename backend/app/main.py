@@ -11,16 +11,18 @@ from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.db import get_db
-from app.routers import applications, auth
+from app.routers import applications, auth, postings, profile
 
 settings = get_settings()
 
 # The FastAPI object. title/version appear on the auto-generated docs at /docs.
-app = FastAPI(title=settings.app_name, version="0.3.0")
+app = FastAPI(title=settings.app_name, version="0.4.0")
 
 # Plug in the routers. Each one brings its own group of endpoints.
 app.include_router(auth.router)
 app.include_router(applications.router)
+app.include_router(profile.router)
+app.include_router(postings.router)
 
 
 @app.get("/health", tags=["health"])
