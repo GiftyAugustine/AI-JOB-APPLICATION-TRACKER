@@ -9,6 +9,8 @@ from types import SimpleNamespace
 
 import pytest
 
+from openai import OpenAIError
+
 from app.llm import LLMClient, LLMError
 
 VALID_JSON = """{
@@ -19,8 +21,17 @@ VALID_JSON = """{
 }"""
 
 
+class FakeAPIError(OpenAIError):
+    """Mimics an HTTP error from the provider (status code + message)."""
+
+    def __init__(self, status_code, message):
+        super().__init__(message)
+        self.status_code = status_code
+
+
 class FakeOpenAI:
-    """Returns the given replies one after another and records each request."""
+    """Returns the given replies one after another and records each request.
+    A reply that is an exception is RAISED instead, to simulate API errors."""
 
     def __init__(self, replies):
         self.replies = list(replies)
@@ -30,6 +41,8 @@ class FakeOpenAI:
     def _create(self, **kwargs):
         self.requests.append(kwargs)
         content = self.replies.pop(0)
+        if isinstance(content, Exception):
+            raise content
         message = SimpleNamespace(content=content)
         return SimpleNamespace(choices=[SimpleNamespace(message=message)])
 
@@ -55,8 +68,8 @@ def test_invalid_reply_is_retried_once():
     assert len(fake.requests) == 2
 
 
-def test_two_invalid_replies_raise_llm_error():
-    llm, _ = make_client(["not json", "still not json"])
+def test_three_invalid_replies_raise_llm_error():
+    llm, _ = make_client(["not json", "still not json", "nope"])
     with pytest.raises(LLMError):
         llm.extract_requirements("posting text")
 
@@ -64,6 +77,37 @@ def test_two_invalid_replies_raise_llm_error():
 def test_extra_fields_are_rejected():
     # extra="forbid": a field we didn't ask for means the output is untrustworthy
     bad = VALID_JSON.replace('"nice_to_have_skills": []', '"nice_to_have_skills": [], "salary": "1M"')
-    llm, _ = make_client([bad, bad])
+    llm, _ = make_client([bad, bad, bad])
     with pytest.raises(LLMError):
         llm.extract_requirements("posting text")
+
+
+def test_second_attempt_uses_json_mode():
+    llm, fake = make_client(['{"job_title": "missing fields"}', VALID_JSON])
+    llm.extract_requirements("posting text")
+    assert fake.requests[1]["response_format"] == {"type": "json_object"}
+
+
+def test_rejected_generation_is_retried_in_json_mode():
+    # What Groq returned for a real 3,050-character posting
+    rejected = FakeAPIError(400, "Error code: 400 - Failed to validate JSON. Please adjust your prompt.")
+    llm, fake = make_client([rejected, VALID_JSON])
+    result = llm.extract_requirements("posting text")
+    assert result.company == "Siemens Energy"
+    assert len(fake.requests) == 2
+
+
+def test_auth_error_is_not_retried():
+    llm, fake = make_client([FakeAPIError(401, "Error code: 401 - Invalid API Key"), VALID_JSON])
+    with pytest.raises(LLMError):
+        llm.extract_requirements("posting text")
+    assert len(fake.requests) == 1  # retrying with a wrong key would be pointless
+
+
+def test_third_attempt_without_format_extracts_json_from_text():
+    rejected = FakeAPIError(400, "Error code: 400 - Failed to validate JSON.")
+    wrapped = "Here is the result:\n```json\n" + VALID_JSON + "\n```"
+    llm, fake = make_client([rejected, rejected, wrapped])
+    result = llm.extract_requirements("posting text")
+    assert result.company == "Siemens Energy"
+    assert "response_format" not in fake.requests[2]  # no constraint on attempt 3

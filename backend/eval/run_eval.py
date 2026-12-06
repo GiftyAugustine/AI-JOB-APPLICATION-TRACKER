@@ -87,6 +87,15 @@ def build_report(model: str, n_cases: int, totals, company, title, failures, lat
         f"- Cases: {n_cases} (evaluated: {evaluated}, failed: {len(failures)})",
         f"- Average latency: {avg_latency:.1f} s per posting",
         "",
+    ]
+    if evaluated == 0:
+        # Without any evaluated case the metrics would show a misleading 1.00
+        lines += ["", "**No cases were evaluated, so there are no metrics.**"]
+        if failures:
+            lines += ["", f"Failed cases (LLM error): {', '.join(failures)}"]
+        return "\n".join(lines) + "\n"
+    lines += [
+        "",
         "| Field | Precision | Recall | F1 | TP | FP | FN |",
         "|---|---|---|---|---|---|---|",
     ]

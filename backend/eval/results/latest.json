@@ -1,22 +1,22 @@
 {
-  "model": "openai/gpt-oss-20b",
+  "model": "openai/gpt-oss-120b",
   "cases": 10,
   "failed": [],
   "metrics": {
     "required_skills": {
-      "precision": 1.0,
-      "recall": 0.9615384615384616,
-      "f1": 0.9803921568627451
+      "precision": 0.98,
+      "recall": 0.9423076923076923,
+      "f1": 0.9607843137254902
     },
     "nice_to_have_skills": {
-      "precision": 0.95,
-      "recall": 1.0,
-      "f1": 0.9743589743589743
+      "precision": 0.8571428571428571,
+      "recall": 0.9473684210526315,
+      "f1": 0.9
     },
     "all_skills": {
-      "precision": 0.9857142857142858,
-      "recall": 0.971830985915493,
-      "f1": 0.9787234042553192
+      "precision": 0.9436619718309859,
+      "recall": 0.9436619718309859,
+      "f1": 0.9436619718309859
     },
     "languages": {
       "precision": 1.0,
@@ -42,7 +42,7 @@
         "Kubernetes",
         "SQL",
         "Git",
-        "REST API"
+        "REST"
       ],
       "nice_to_have_skills": [
         "AWS",
@@ -73,7 +73,7 @@
       "job_title": "Werkstudent Softwareentwicklung Java (m/w/d)",
       "company": "Alpenwerk Systems GmbH",
       "location": "Regensburg",
-      "working_hours": "15-20 hours per week",
+      "working_hours": "15-20 hours/week",
       "languages": [
         "German (B2)",
         "English"
@@ -81,9 +81,9 @@
       "required_skills": [
         "Java",
         "Spring Boot",
+        "JUnit",
         "SQL",
-        "Git",
-        "JUnit"
+        "Git"
       ],
       "nice_to_have_skills": [
         "Docker",
@@ -102,17 +102,19 @@
         "Python",
         "PyTorch",
         "Deep Learning",
-        "MLflow"
+        "MLflow",
+        "Computer Vision"
       ],
       "nice_to_have_skills": [
-        "Hugging Face Transformers",
+        "Hugging Face",
+        "Transformers",
         "Kubernetes"
       ]
     },
     "005-frontend-intern": {
       "job_title": "Frontend Developer Intern",
       "company": "Pixelhafen GmbH",
-      "location": "Cologne, Germany",
+      "location": "Cologne",
       "working_hours": "",
       "languages": [
         "English"
@@ -132,7 +134,7 @@
     "006-devops-no-company": {
       "job_title": "Working Student DevOps (all genders)",
       "company": "",
-      "location": "near Stuttgart",
+      "location": "Stuttgart, Germany",
       "working_hours": "20 hours per week",
       "languages": [
         "English",
@@ -140,7 +142,7 @@
       ],
       "required_skills": [
         "Linux",
-        "Bash scripting",
+        "Bash",
         "CI/CD",
         "Terraform",
         "GitLab CI"
@@ -160,11 +162,10 @@
       ],
       "required_skills": [
         "Python",
-        "LangChain",
         "LLMs",
         "Prompt Engineering",
         "REST APIs",
-        "RAG"
+        "Retrieval-Augmented Generation"
       ],
       "nice_to_have_skills": [
         "Docker",
@@ -219,11 +220,11 @@
         "English"
       ],
       "required_skills": [
+        "JavaScript",
         "Node.js",
         "TypeScript",
         "Postgres",
-        "Kubernetes",
-        "GCP"
+        "Kubernetes"
       ],
       "nice_to_have_skills": [
         "Golang",

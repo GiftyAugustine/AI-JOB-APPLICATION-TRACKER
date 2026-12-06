@@ -1,6 +1,8 @@
 """
 The AI feature: paste a job posting, get structured requirements + a skill match.
 """
+import logging
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -15,6 +17,10 @@ from app.schemas import PostingAnalysis, PostingInput
 from app.skills import compute_match
 
 router = APIRouter(prefix="/postings", tags=["postings"])
+
+# A logger named after this module ("app.routers.postings"), so log lines show
+# where they came from.
+logger = logging.getLogger(__name__)
 
 
 def get_llm(settings: Settings = Depends(get_settings)) -> LLMClient:
@@ -64,7 +70,13 @@ def analyze_posting(
     # other requests are still served meanwhile.
     try:
         requirements = llm.extract_requirements(posting.text)
-    except LLMError:
+    except LLMError as error:
+        # The user gets a friendly message; the DEVELOPER gets the real reason
+        # in the server logs. Never show internal error details to users.
+        logger.warning(
+            "Posting analysis failed for user %s (posting length %d): %s | cause: %r",
+            user.id, len(posting.text), error, error.__cause__,
+        )
         # 502 Bad Gateway: OUR server is fine, the service behind it failed.
         raise HTTPException(
             status.HTTP_502_BAD_GATEWAY,

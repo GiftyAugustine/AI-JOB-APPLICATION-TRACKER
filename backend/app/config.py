@@ -38,7 +38,7 @@ class Settings(BaseSettings):
     llm_api_key: str = ""  # empty = AI features switched off (endpoint answers 503)
     llm_base_url: str = "https://api.groq.com/openai/v1"
     # Model IDs change over time: copy the exact ID from the provider's console.
-    llm_model: str = "openai/gpt-oss-20b"
+    llm_model: str = "openai/gpt-oss-120b"
 
     # --- Deployment (new in Milestone 7) ---
     # Which websites may call this API from a browser (comma-separated).

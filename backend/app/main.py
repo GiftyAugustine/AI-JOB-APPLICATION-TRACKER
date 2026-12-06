@@ -4,6 +4,8 @@ Entry point of the FastAPI app.
 Run locally with:  uvicorn app.main:app --reload
 ("app.main" = file app/main.py, ":app" = the variable named app below)
 """
+import logging
+
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
@@ -15,6 +17,10 @@ from app.db import get_db
 from app.routers import applications, auth, postings, profile
 
 settings = get_settings()
+
+# Show INFO-level messages from our own code (logger.info / logger.warning)
+# in the terminal, next to uvicorn's request logs.
+logging.basicConfig(level=logging.INFO, format="%(levelname)s [%(name)s] %(message)s")
 
 # The FastAPI object. title/version appear on the auto-generated docs at /docs.
 app = FastAPI(title=settings.app_name, version="1.0.0")

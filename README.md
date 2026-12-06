@@ -63,15 +63,18 @@ In development, the Vite dev server forwards `/api/*` to FastAPI, so the browser
 | Back-end | FastAPI, Python 3.12, Pydantic v2 |
 | Database | PostgreSQL 16, SQLAlchemy 2, Alembic migrations |
 | Auth | JWT bearer tokens (PyJWT), Argon2 password hashing (pwdlib) |
-| AI | `openai/gpt-oss-20b` via Groq's OpenAI-compatible API, strict JSON-schema structured outputs, Pydantic validation with retry |
-| Quality | pytest (87 tests), GitHub Actions CI, labelled evaluation set |
+| AI | `openai/gpt-oss-120b` via Groq's OpenAI-compatible API, strict JSON-schema structured outputs with two fallback strategies, Pydantic validation |
+| Quality | pytest (91 tests), GitHub Actions CI, labelled evaluation set |
 | Infrastructure | Docker, Docker Compose |
 
 ## How the AI analysis works
 
 1. **Prompt + schema.** The posting is sent to the LLM with a system prompt (extraction rules) and a JSON schema generated directly from the Pydantic model `JobRequirements`. The same class is used to validate the reply, so the schema and the validation can never drift apart.
-2. **Strict structured output.** The provider's strict mode constrains the model to produce JSON that matches the schema (every field required, no extra fields).
-3. **Validation and retry.** The reply is validated again with Pydantic. An invalid reply is retried once; after that the API answers `502 Bad Gateway` with a clear message.
+2. **Three strategies, each looser for the model, never looser for our checks:**
+   1. *Strict structured output:* the provider constrains the model to the schema (every field required, no extra fields).
+   2. *JSON mode:* used if the provider rejects the generated JSON or the reply is invalid; valid JSON is guaranteed and the schema is described in the prompt.
+   3. *Plain text:* no format constraint; the JSON is extracted from the reply (e.g. from a Markdown code block).
+3. **Validation.** Every reply is validated with Pydantic. Errors that a retry can't fix (invalid key, rate limit) fail immediately. If all strategies fail, the API answers `502 Bad Gateway` with a friendly message and logs the real reason for the developer.
 4. **Skill normalisation.** Names are lower-cased, whitespace is collapsed, and synonyms are mapped to one canonical form before comparing.
 5. **Match score.** Required skills count double:
 
@@ -87,19 +90,21 @@ The LLM client uses the official `openai` Python library with a configurable `ba
 
 The extraction is measured against a hand-labelled set of job postings in [`backend/eval/`](backend/eval/), using **precision** (of what the model listed, how much was correct), **recall** (of what the posting contained, how much the model found) and **F1**, micro-averaged over all postings.
 
-| Field | Baseline F1 (prompt v1) | F1 (prompt v2) |
-|---|---|---|
-| required_skills | 0.88 | 0.98 |
-| nice_to_have_skills | 0.95 | 0.97 |
-| all_skills | 0.90 | 0.98 |
-| languages | 0.93 | 1.00 |
-| company / job title | 10/10 | 10/10 |
+| Field | 20b, prompt v1 | 20b, prompt v2 | **120b, prompt v2 (current)** |
+|---|---|---|---|
+| required_skills | 0.88 | 0.98 | **0.96** |
+| nice_to_have_skills | 0.95 | 0.97 | **0.90** |
+| all_skills | 0.90 | 0.98 | **0.94** |
+| languages | 0.93 | 1.00 | **1.00** |
+| company / job title | 10/10 | 10/10 | **10/10** |
 
-**Set-up:** 10 synonym-heavy, partly German postings; model `openai/gpt-oss-20b` via Groq.
+**Set-up:** 10 synonym-heavy, partly German postings; models `openai/gpt-oss-20b` and `openai/gpt-oss-120b` via Groq.
 
-**What changed:** the baseline run showed three error patterns: phrases returned instead of skill names, technologies missed outside the requirements section, and optional languages skipped. Prompt v2 added one rule for each. The examples in the prompt were deliberately **not** taken from the test set, to avoid data leakage.
+**Prompt v1 → v2:** the baseline run showed three error patterns: phrases returned instead of skill names, technologies missed outside the requirements section, and optional languages skipped. Prompt v2 added one rule for each. The examples in the prompt were deliberately **not** taken from the test set, to avoid data leakage.
 
-**Caveats:** two runs of the same prompt varied by about ±0.02 F1, so smaller differences are noise. Because the prompt was tuned on this same set, results on unseen postings may be lower; adding real, unseen postings is the next step (see the [labelling guidelines](backend/eval/README.md)).
+**Why the current model is 120b despite a lower score on this set:** the 20b model failed completely on a real 3,050-character posting (the provider rejected its generated JSON in both strict and JSON mode), while 120b handled it. Most of 120b's remaining differences are naming rather than missed skills: `Retrieval-Augmented Generation` instead of the label `RAG` (not yet in the synonym list), and `Hugging Face` + `Transformers` instead of `Hugging Face Transformers`. Genuine misses were LangChain and Google Cloud (written as "GCP"). Reliability on real postings was judged more important than a few points on a small synthetic set.
+
+**Caveats:** two runs of the same set-up varied by about ±0.02 F1, so smaller differences are noise. The prompt was tuned on this same set, so results on unseen postings may differ; adding real postings is the next step (see the [labelling guidelines](backend/eval/README.md)).
 
 Full reports: [`backend/eval/results/`](backend/eval/results/).
 
@@ -147,7 +152,7 @@ All settings are environment variables, read by Pydantic Settings (`backend/app/
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | `60` | Token lifetime |
 | `LLM_API_KEY` | empty | LLM provider key; empty = AI analysis switched off (`503`) |
 | `LLM_BASE_URL` | `https://api.groq.com/openai/v1` | Any OpenAI-compatible endpoint |
-| `LLM_MODEL` | `openai/gpt-oss-20b` | Model ID, copied from the provider's console |
+| `LLM_MODEL` | `openai/gpt-oss-120b` | Model ID, copied from the provider's console |
 | `CORS_ORIGINS` | `http://localhost:5173` | Comma-separated front-end origins allowed to call the API |
 | `ANALYZE_LIMIT_PER_HOUR` | `20` | Max AI analyses per user per hour |
 | `ENVIRONMENT` | `development` | Set to `production` to enable production checks |
@@ -157,7 +162,7 @@ The front-end reads one variable at **build time**: `VITE_API_URL` (the API's pu
 ## Running tests and the evaluation
 
 ```bash
-# Backend: 87 tests (in-memory SQLite and a fake LLM, so no database or API key needed)
+# Backend: 91 tests (in-memory SQLite and a fake LLM, so no database or API key needed)
 docker compose run --rm api pytest -v
 
 # Front-end: TypeScript type check + production build
@@ -227,7 +232,7 @@ Interactive documentation with request and response schemas is generated by Fast
 │   │   ├── results/               # evaluation reports
 │   │   ├── run_eval.py            # evaluation script
 │   │   └── README.md              # metrics + labelling guidelines
-│   └── tests/                     # 87 pytest tests
+│   └── tests/                     # 91 pytest tests
 └── frontend/
     ├── index.html
     ├── package.json
@@ -255,6 +260,7 @@ Interactive documentation with request and response schemas is generated by Fast
 | CORS allows only the configured front-end origins | Other websites can't call the API from a user's browser |
 | Per-user rate limit on AI analyses | Protects the LLM quota on a public URL |
 | LLM output validated with Pydantic even in strict mode | External output is never trusted blindly |
+| Fallback strategies only for generation failures; friendly error for users, real reason in the logs | Retries happen only where they can help, and failures are debuggable |
 | Tests use SQLite and a fake LLM via FastAPI dependency overrides | Fast, free, offline and repeatable, so they can run in CI |
 | Alembic migrations run on container start | A fresh database always gets the correct schema, locally and in the cloud |
 | `PATCH` with `exclude_unset`; required fields can't be set to `null` | Partial updates never overwrite unsent fields or crash on `NOT NULL` columns |
@@ -274,7 +280,9 @@ The API reads the port from `$PORT` and runs migrations on start-up. The rewrite
 
 ## Known limitations and next steps
 
-- **Evaluation set:** 10 synthetic postings, and the prompt was tuned on them. Next: add real, unseen postings and report results on those separately.
+- **Evaluation set:** 10 synthetic, fairly short postings, and the prompt was tuned on them. They didn't reveal the failure of the smaller model on a long real posting. Next: add real, unseen postings and report results on those separately.
+- **Generic requirements:** a posting asking for "Databases" or "APIs" isn't matched by specific skills like PostgreSQL or REST APIs, and lists of examples ("tools such as X, Y or Z") count as separate requirements, which makes the score too strict for some postings. Next: a small skill taxonomy and an "any of these" rule.
+- **Synonyms:** the list is hand-written and incomplete (e.g. `Retrieval-Augmented Generation` → `RAG` is missing).
 - **Rate limiting** is in memory: it resets on restart and counts per instance. A multi-instance set-up would store counts in Redis.
 - **Token storage:** the JWT is kept in `localStorage`; an httpOnly cookie would protect it better against XSS.
 - **Front-end tests:** the front-end is type-checked in CI but has no component tests yet (e.g. Vitest + React Testing Library).
