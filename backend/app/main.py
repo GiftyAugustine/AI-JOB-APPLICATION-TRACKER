@@ -5,6 +5,7 @@ Run locally with:  uvicorn app.main:app --reload
 ("app.main" = file app/main.py, ":app" = the variable named app below)
 """
 from fastapi import Depends, FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -16,7 +17,20 @@ from app.routers import applications, auth, postings, profile
 settings = get_settings()
 
 # The FastAPI object. title/version appear on the auto-generated docs at /docs.
-app = FastAPI(title=settings.app_name, version="0.4.0")
+app = FastAPI(title=settings.app_name, version="1.0.0")
+
+# CORS (Cross-Origin Resource Sharing): browsers block a page on one address
+# (e.g. https://my-frontend.onrender.com) from calling an API on another
+# address, UNLESS the API answers "this origin is allowed". This middleware
+# adds those answers, only for the origins listed in CORS_ORIGINS.
+# allow_credentials=False: we send the token in a header, not in cookies.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origin_list,
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # Plug in the routers. Each one brings its own group of endpoints.
 app.include_router(auth.router)

@@ -10,6 +10,7 @@ from app.db import get_db
 from app.deps import get_current_user
 from app.llm import LLMClient, LLMError, build_llm_client
 from app.models import User, UserSkill
+from app.rate_limit import analyze_limiter
 from app.schemas import PostingAnalysis, PostingInput
 from app.skills import compute_match
 
@@ -32,10 +33,20 @@ def get_llm(settings: Settings = Depends(get_settings)) -> LLMClient:
     return build_llm_client(settings)
 
 
+def enforce_analyze_limit(user: User = Depends(get_current_user)) -> None:
+    """Stop the request with 429 Too Many Requests if this user hit the limit."""
+    if not analyze_limiter.allow(str(user.id)):
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Too many analyses in the last hour. Please try again later.",
+        )
+
+
 @router.post(
     "/analyze",
     response_model=PostingAnalysis,
     responses={
+        429: {"description": "Hourly analysis limit reached"},
         502: {"description": "The LLM failed or returned invalid data"},
         503: {"description": "AI analysis is not configured"},
     },
@@ -44,6 +55,8 @@ def analyze_posting(
     posting: PostingInput,
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
+    # Checked BEFORE the LLM client is created: no quota is touched if over the limit
+    _limit: None = Depends(enforce_analyze_limit),
     llm: LLMClient = Depends(get_llm),
 ) -> PostingAnalysis:
     # This is a normal `def`, not `async def`: the LLM call blocks while it

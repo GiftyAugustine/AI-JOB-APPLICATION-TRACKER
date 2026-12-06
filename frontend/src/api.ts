@@ -15,7 +15,12 @@ import type {
   User,
 } from "./types";
 
-const BASE_URL = "/api"; // forwarded to FastAPI by the Vite proxy (vite.config.ts)
+// Where the backend is:
+// - locally: "/api", forwarded to FastAPI by the Vite proxy (vite.config.ts)
+// - deployed: the backend's public URL, e.g. https://job-tracker-api.onrender.com
+//   set as VITE_API_URL when building. Vite replaces import.meta.env.VITE_API_URL
+//   with the actual text at BUILD time, so it must be set before `npm run build`.
+const BASE_URL = import.meta.env.VITE_API_URL ?? "/api";
 const TOKEN_KEY = "token";
 
 // ---------- token storage ----------

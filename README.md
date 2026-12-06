@@ -1,8 +1,20 @@
 # AI Job Application Tracker
 
+[![CI](https://github.com/GiftyAugustine/AI-JOB-APPLICATION-TRACKER/actions/workflows/ci.yml/badge.svg)](https://github.com/GiftyAugustine/AI-JOB-APPLICATION-TRACKER/actions/workflows/ci.yml)
+
 Paste a job posting, let an LLM extract the requirements as structured data, see how well they match your skills, and track every application in one dashboard.
 
-> Status: Milestone 6 (React front-end) complete. Demo link coming with deployment.
+**Live demo:** _add your Render front-end URL here_ (free tier: the first request after 15 minutes of inactivity takes about a minute while the server wakes up)
+
+## Architecture
+
+```mermaid
+flowchart LR
+    U[Browser] --> F[React + TypeScript<br/>static site]
+    F -- "REST + JWT" --> A[FastAPI<br/>Docker container]
+    A -- SQLAlchemy --> D[(PostgreSQL)]
+    A -- "strict JSON schema" --> L[LLM API<br/>Groq]
+```
 
 ## Tech stack
 
@@ -13,7 +25,8 @@ Paste a job posting, let an LLM extract the requirements as structured data, see
 | Database | PostgreSQL 16, SQLAlchemy 2, Alembic migrations |
 | Auth | JWT bearer tokens, Argon2 password hashing |
 | AI | LLM via OpenAI-compatible API (default: Groq), strict JSON-schema outputs, Pydantic validation with retry |
-| Quality | pytest, GitHub Actions (planned), Docker Compose |
+| Quality | pytest (87 tests), GitHub Actions CI, Docker Compose |
+| Hosting | Render (API as Docker web service, front-end as static site), Neon (PostgreSQL) |
 
 ## Run locally
 
@@ -88,6 +101,23 @@ docker compose run --rm api python -m eval.run_eval
 10 synonym-heavy, partly German postings, model `openai/gpt-oss-20b` via Groq. Prompt v2 added rules for the three error patterns found in the baseline run (phrases instead of skill names, technologies outside the requirements section, optional languages). The prompt examples were deliberately not taken from the test set, to avoid data leakage. Run-to-run variation of the same prompt was about ±0.02 F1. Since the prompt was tuned on this same set, results on unseen postings may be lower.
 Latest results: see [`backend/eval/results/latest.md`](backend/eval/results/latest.md). Labelling rules: [`backend/eval/README.md`](backend/eval/README.md).
 
+## Deployment
+
+| Part | Where | Notes |
+|---|---|---|
+| Database | Neon free plan | Connection string set as `DATABASE_URL`; migrations run on API start-up |
+| API | Render free web service (Docker, root `backend/`) | Env vars: `DATABASE_URL`, `JWT_SECRET_KEY`, `LLM_API_KEY`, `CORS_ORIGINS`, `ENVIRONMENT=production` |
+| Front-end | Render static site (root `frontend/`) | Build `npm ci && npm run build`, publish `dist`, env `VITE_API_URL`, rewrite `/*` → `/index.html` |
+
+Production safeguards: the API refuses to start with the development JWT secret, CORS only allows the configured front-end origin, and AI analyses are rate-limited per user (`ANALYZE_LIMIT_PER_HOUR`, in-memory sliding window).
+
+## Known limitations and next steps
+
+- Rate limiting is in-memory (resets on restart, per instance); a multi-instance setup would use Redis.
+- The JWT is stored in `localStorage`; an httpOnly cookie would protect it better against XSS.
+- The evaluation set has 10 synthetic postings; adding real, unseen postings would make the scores more reliable.
+- Free hosting sleeps after inactivity, so the first request can be slow.
+
 ## Project structure
 
 ```
@@ -100,6 +130,7 @@ frontend/
 │   ├── types.ts         # TypeScript types mirroring the API schemas
 │   └── pages/           # Login, Dashboard, Analyze, Skills
 └── vite.config.ts       # dev server + /api proxy
+.github/workflows/ci.yml # tests + type check on every push
 backend/
 ├── app/
 │   ├── main.py          # FastAPI app, health endpoints, router setup
@@ -112,6 +143,7 @@ backend/
 │   ├── skills.py        # skill normalisation + match score
 │   ├── llm.py           # LLM client: structured output, validation, retry
 │   ├── evaluation.py    # precision / recall / F1 metrics
+│   ├── rate_limit.py    # per-user sliding-window rate limiter
 │   └── routers/
 │       ├── auth.py          # register, login, me
 │       ├── applications.py  # CRUD + stats for applications
@@ -130,4 +162,4 @@ backend/
 - [x] Milestone 4: LLM requirement extraction and skill-gap analysis
 - [x] Milestone 5: evaluation set and accuracy metrics
 - [x] Milestone 6: React front-end and dashboard
-- [ ] Milestone 7: CI with GitHub Actions and cloud deployment
+- [x] Milestone 7: CI with GitHub Actions and cloud deployment

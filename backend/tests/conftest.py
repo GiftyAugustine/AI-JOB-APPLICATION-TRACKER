@@ -11,6 +11,7 @@ from sqlalchemy.pool import StaticPool
 from app import models  # noqa: F401  (registers the tables on Base.metadata)
 from app.db import Base, get_db
 from app.main import app
+from app.rate_limit import analyze_limiter
 
 
 @pytest.fixture
@@ -42,6 +43,7 @@ def client():
             db.close()
 
     app.dependency_overrides[get_db] = override_get_db
+    analyze_limiter.reset()  # every test starts with no recorded calls
     with TestClient(app) as test_client:
         yield test_client  # the test runs here
     # Clean-up after the test

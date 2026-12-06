@@ -22,4 +22,6 @@ EXPOSE 8000
 # Doing this at start-up means the cloud deployment migrates itself too.
 # 0.0.0.0 = listen on all network interfaces, so it is reachable from outside
 # the container (127.0.0.1 would only be reachable from inside it).
-CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+# ${PORT:-8000}: cloud hosts like Render tell the app which port to use via the
+# PORT environment variable; locally it isn't set, so 8000 is used.
+CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

@@ -8,6 +8,7 @@ variables change. This is the "config" rule of the 12-factor app.
 """
 from functools import lru_cache
 
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -38,6 +39,39 @@ class Settings(BaseSettings):
     llm_base_url: str = "https://api.groq.com/openai/v1"
     # Model IDs change over time: copy the exact ID from the provider's console.
     llm_model: str = "openai/gpt-oss-20b"
+
+    # --- Deployment (new in Milestone 7) ---
+    # Which websites may call this API from a browser (comma-separated).
+    # Locally the front-end uses Vite's proxy; in the cloud the front-end runs
+    # on a different address, so the browser needs the API's permission (CORS).
+    cors_origins: str = "http://localhost:5173"
+    # Each analysis costs LLM quota. On a public URL anyone can register, so we
+    # limit how many analyses one user can run per hour.
+    analyze_limit_per_hour: int = 20
+
+    @field_validator("database_url")
+    @classmethod
+    def use_psycopg_driver(cls, url: str) -> str:
+        """Cloud providers (Neon, Render) give URLs like postgresql://... or
+        postgres://... SQLAlchemy needs to be told which driver to use, so we
+        rewrite them to postgresql+psycopg://... automatically."""
+        for prefix in ("postgres://", "postgresql://"):
+            if url.startswith(prefix):
+                return "postgresql+psycopg://" + url[len(prefix):]
+        return url
+
+    @model_validator(mode="after")
+    def refuse_dev_secret_in_production(self) -> "Settings":
+        """Fail fast: never run in production with the publicly known dev secret.
+        Anyone who knows the secret could forge login tokens for any user."""
+        if self.environment == "production" and self.jwt_secret_key.startswith("dev-only"):
+            raise ValueError("Set a real JWT_SECRET_KEY when ENVIRONMENT=production")
+        return self
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        """'https://a.com, https://b.com' -> ['https://a.com', 'https://b.com']"""
+        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
 
     # Read a local .env file if one exists; ignore unknown variables.
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
