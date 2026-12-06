@@ -2,7 +2,7 @@
 
 Paste a job posting, let an LLM extract the requirements as structured data, see how well they match your skills, and track every application in one dashboard.
 
-> Status: Milestone 2 (user accounts with JWT login) complete. Demo link coming with deployment.
+> Status: Milestone 3 (application tracking API) complete. Demo link coming with deployment.
 
 ## Tech stack
 
@@ -41,6 +41,14 @@ Tests use an in-memory SQLite database, so they don't touch your real data.
 | POST | `/auth/register` | – | Create an account (JSON: email, password) |
 | POST | `/auth/login` | – | Get a JWT (form fields: username = email, password) |
 | GET | `/auth/me` | Bearer token | Current user |
+| POST | `/applications` | Bearer token | Add an application |
+| GET | `/applications` | Bearer token | List your applications (optional `?status=interview`) |
+| GET | `/applications/stats` | Bearer token | Counts per status, for the dashboard |
+| GET | `/applications/{id}` | Bearer token | One application |
+| PATCH | `/applications/{id}` | Bearer token | Update some fields, e.g. status |
+| DELETE | `/applications/{id}` | Bearer token | Delete an application |
+
+Every applications query is filtered by the logged-in user: you can never see or change another user's data (other users' items return 404).
 
 ## Project structure
 
@@ -54,7 +62,9 @@ backend/
 │   ├── schemas.py       # API input/output shapes (Pydantic)
 │   ├── security.py      # password hashing, JWT create/verify
 │   ├── deps.py          # get_current_user dependency
-│   └── routers/auth.py  # register, login, me
+│   └── routers/
+│       ├── auth.py          # register, login, me
+│       └── applications.py  # CRUD + stats for applications
 ├── migrations/          # Alembic database migrations
 └── tests/
 ```
@@ -63,7 +73,7 @@ backend/
 
 - [x] Milestone 1: project structure, Docker Compose, health endpoints, tests
 - [x] Milestone 2: users table, Alembic migrations, register/login with JWT
-- [ ] Milestone 3: applications table and CRUD endpoints (each user sees only their own)
+- [x] Milestone 3: applications table and CRUD endpoints (each user sees only their own)
 - [ ] Milestone 4: LLM requirement extraction and skill-gap analysis
 - [ ] Milestone 5: evaluation set and accuracy metrics
 - [ ] Milestone 6: React front-end and dashboard
