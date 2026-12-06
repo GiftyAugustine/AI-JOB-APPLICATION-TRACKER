@@ -29,6 +29,9 @@ services:
         required: false
     ports:
       - "8000:8000"
+    volumes:
+      # Evaluation results written inside the container appear on your laptop
+      - ./backend/eval/results:/app/eval/results
     depends_on:
       db:
         condition: service_healthy    # wait until the healthcheck above passes

@@ -1,0 +1,28 @@
+{
+  "id": "001-backend-working-student",
+  "source": "synthetic",
+  "posting": "Working Student Backend Development (m/f/d) at DataFlow GmbH, Munich, hybrid, 16-20 hours per week. Your tasks: develop REST APIs in Python with FastAPI, design PostgreSQL database schemas, write automated tests, and deploy services with Docker and Kubernetes. Your profile: enrolled student in computer science, solid Python skills, experience with SQL and Git, very good English (C1). Nice to have: experience with AWS, React or TypeScript, and German (B1).",
+  "expected": {
+    "job_title": "Working Student Backend Development (m/f/d)",
+    "company": "DataFlow GmbH",
+    "required_skills": [
+      "Python",
+      "FastAPI",
+      "REST APIs",
+      "PostgreSQL",
+      "Docker",
+      "Kubernetes",
+      "SQL",
+      "Git"
+    ],
+    "nice_to_have_skills": [
+      "AWS",
+      "React",
+      "TypeScript"
+    ],
+    "languages": [
+      "English",
+      "German"
+    ]
+  }
+}

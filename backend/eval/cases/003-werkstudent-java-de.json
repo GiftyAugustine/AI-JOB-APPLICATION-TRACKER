@@ -1,0 +1,24 @@
+{
+  "id": "003-werkstudent-java-de",
+  "source": "synthetic",
+  "posting": "Werkstudent Softwareentwicklung Java (m/w/d) bei der Alpenwerk Systems GmbH in Regensburg, 15-20 Stunden pro Woche. Deine Aufgaben: Weiterentwicklung unserer Backend-Services mit Java und Spring Boot, Schreiben von Unit-Tests mit JUnit. Dein Profil: Studium der Informatik, gute Kenntnisse in Java und SQL, Erfahrung mit Git, sehr gute Deutschkenntnisse (mindestens B2) und gute Englischkenntnisse. Wünschenswert sind erste Erfahrungen mit Docker und k8s.",
+  "expected": {
+    "job_title": "Werkstudent Softwareentwicklung Java (m/w/d)",
+    "company": "Alpenwerk Systems GmbH",
+    "required_skills": [
+      "Java",
+      "Spring Boot",
+      "JUnit",
+      "SQL",
+      "Git"
+    ],
+    "nice_to_have_skills": [
+      "Docker",
+      "Kubernetes"
+    ],
+    "languages": [
+      "German",
+      "English"
+    ]
+  }
+}

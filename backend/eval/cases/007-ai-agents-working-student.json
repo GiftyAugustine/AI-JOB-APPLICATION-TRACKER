@@ -1,0 +1,24 @@
+{
+  "id": "007-ai-agents-working-student",
+  "source": "synthetic",
+  "posting": "Kontor Logistics in Bremen is hiring a Working Student AI Agents (m/f/d), 16 hours/week, hybrid. You will build LLM-based assistants using Python and LangChain, implement retrieval-augmented generation (RAG) over internal documents, and expose them via REST APIs. Requirements: Python, practical experience with LLMs and prompt engineering, REST APIs, English (C1). A plus: Docker and vector databases such as Qdrant.",
+  "expected": {
+    "job_title": "Working Student AI Agents",
+    "company": "Kontor Logistics",
+    "required_skills": [
+      "Python",
+      "LangChain",
+      "RAG",
+      "LLMs",
+      "Prompt Engineering",
+      "REST APIs"
+    ],
+    "nice_to_have_skills": [
+      "Docker",
+      "Qdrant"
+    ],
+    "languages": [
+      "English"
+    ]
+  }
+}

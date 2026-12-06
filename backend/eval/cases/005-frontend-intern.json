@@ -1,0 +1,23 @@
+{
+  "id": "005-frontend-intern",
+  "source": "synthetic",
+  "posting": "Frontend Developer Intern at Pixelhafen GmbH, Cologne, starting April, 6 months. Build user interfaces for our web platform. Required: TypeScript, React, HTML and CSS, experience with Git. Good English communication; German is not required. Bonus points for Next.js or Figma experience.",
+  "expected": {
+    "job_title": "Frontend Developer Intern",
+    "company": "Pixelhafen GmbH",
+    "required_skills": [
+      "TypeScript",
+      "React",
+      "HTML",
+      "CSS",
+      "Git"
+    ],
+    "nice_to_have_skills": [
+      "Next.js",
+      "Figma"
+    ],
+    "languages": [
+      "English"
+    ]
+  }
+}

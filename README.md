@@ -2,7 +2,7 @@
 
 Paste a job posting, let an LLM extract the requirements as structured data, see how well they match your skills, and track every application in one dashboard.
 
-> Status: Milestone 4 (AI job-posting analysis) complete. Demo link coming with deployment.
+> Status: Milestone 5 (evaluation set and accuracy metrics) complete. Demo link coming with deployment.
 
 ## Tech stack
 
@@ -67,6 +67,17 @@ Every applications query is filtered by the logged-in user: you can never see or
 
 Tests use a fake LLM, so they run offline, for free, and in CI.
 
+## Evaluation
+
+The extraction is measured against a hand-labelled set of job postings (`backend/eval/`), with precision, recall and F1 per field:
+
+```bash
+docker compose run --rm api python -m eval.run_eval
+```
+
+<!-- Paste the table from backend/eval/results/latest.md here after a run -->
+Latest results: see [`backend/eval/results/latest.md`](backend/eval/results/latest.md). Labelling rules: [`backend/eval/README.md`](backend/eval/README.md).
+
 ## Project structure
 
 ```
@@ -81,12 +92,14 @@ backend/
 │   ├── deps.py          # get_current_user dependency
 │   ├── skills.py        # skill normalisation + match score
 │   ├── llm.py           # LLM client: structured output, validation, retry
+│   ├── evaluation.py    # precision / recall / F1 metrics
 │   └── routers/
 │       ├── auth.py          # register, login, me
 │       ├── applications.py  # CRUD + stats for applications
 │       ├── profile.py       # your skills list
 │       └── postings.py      # AI analysis endpoint
 ├── migrations/          # Alembic database migrations
+├── eval/                # labelled postings + evaluation script
 └── tests/
 ```
 
@@ -96,6 +109,6 @@ backend/
 - [x] Milestone 2: users table, Alembic migrations, register/login with JWT
 - [x] Milestone 3: applications table and CRUD endpoints (each user sees only their own)
 - [x] Milestone 4: LLM requirement extraction and skill-gap analysis
-- [ ] Milestone 5: evaluation set and accuracy metrics
+- [x] Milestone 5: evaluation set and accuracy metrics
 - [ ] Milestone 6: React front-end and dashboard
 - [ ] Milestone 7: CI with GitHub Actions and cloud deployment

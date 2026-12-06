@@ -1,0 +1,23 @@
+{
+  "id": "004-ml-working-student",
+  "source": "synthetic",
+  "posting": "Visiona AI (Berlin, fully remote possible) is looking for a Working Student Machine Learning Engineering, 20 hours/week. You will train and evaluate computer vision models with PyTorch and track experiments with MLflow. Must have: very good Python, hands-on experience with PyTorch, understanding of deep learning, English (C1). Ideally you have worked with Hugging Face Transformers or deployed models on Kubernetes.",
+  "expected": {
+    "job_title": "Working Student Machine Learning Engineering",
+    "company": "Visiona AI",
+    "required_skills": [
+      "Python",
+      "PyTorch",
+      "MLflow",
+      "Deep Learning",
+      "Computer Vision"
+    ],
+    "nice_to_have_skills": [
+      "Hugging Face Transformers",
+      "Kubernetes"
+    ],
+    "languages": [
+      "English"
+    ]
+  }
+}

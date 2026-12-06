@@ -1,0 +1,24 @@
+{
+  "id": "006-devops-no-company",
+  "source": "synthetic",
+  "posting": "For our client, a leading automotive supplier near Stuttgart, we are looking for a Working Student DevOps (all genders), 20 hours per week. Responsibilities: maintain CI/CD pipelines in GitLab CI, automate infrastructure with Terraform, and support Linux servers. Requirements: Linux and Bash scripting, understanding of CI/CD, first experience with Terraform, English. German B1 is a plus. Nice to have: Microsoft Azure and Ansible.",
+  "expected": {
+    "job_title": "Working Student DevOps (all genders)",
+    "company": "",
+    "required_skills": [
+      "Linux",
+      "Bash",
+      "CI/CD",
+      "GitLab CI",
+      "Terraform"
+    ],
+    "nice_to_have_skills": [
+      "Azure",
+      "Ansible"
+    ],
+    "languages": [
+      "English",
+      "German"
+    ]
+  }
+}

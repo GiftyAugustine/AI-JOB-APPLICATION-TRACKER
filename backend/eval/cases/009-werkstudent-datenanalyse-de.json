@@ -1,0 +1,22 @@
+{
+  "id": "009-werkstudent-datenanalyse-de",
+  "source": "synthetic",
+  "posting": "Die Stadtwerke Donautal suchen ab sofort einen Werkstudent Datenanalyse (m/w/d) in Passau, 12-18 Stunden pro Woche. Du erstellst Auswertungen mit SQL und Python und baust Dashboards in Power BI. Voraussetzungen: sichere Kenntnisse in SQL, Python und Excel, Erfahrung mit Power BI, Deutsch auf C1-Niveau, gutes Englisch. Kenntnisse in Tableau sind von Vorteil.",
+  "expected": {
+    "job_title": "Werkstudent Datenanalyse (m/w/d)",
+    "company": "Stadtwerke Donautal",
+    "required_skills": [
+      "SQL",
+      "Python",
+      "Excel",
+      "Power BI"
+    ],
+    "nice_to_have_skills": [
+      "Tableau"
+    ],
+    "languages": [
+      "German",
+      "English"
+    ]
+  }
+}

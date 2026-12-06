@@ -1,0 +1,24 @@
+{
+  "id": "010-cloud-backend-synonyms",
+  "source": "synthetic",
+  "posting": "Quanta Labs (Frankfurt) offers a Cloud Backend Intern position, full-time for 3-6 months. Our stack: Node.js and TypeScript services, Postgres, everything running on k8s in GCP. Required: experience with JS/Node, TypeScript and Postgres, basic Kubernetes knowledge. Nice to have: Golang, Terraform. Working language is English.",
+  "expected": {
+    "job_title": "Cloud Backend Intern",
+    "company": "Quanta Labs",
+    "required_skills": [
+      "Node.js",
+      "JavaScript",
+      "TypeScript",
+      "PostgreSQL",
+      "Kubernetes",
+      "Google Cloud"
+    ],
+    "nice_to_have_skills": [
+      "Go",
+      "Terraform"
+    ],
+    "languages": [
+      "English"
+    ]
+  }
+}

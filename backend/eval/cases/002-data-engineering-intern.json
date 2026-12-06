@@ -1,0 +1,22 @@
+{
+  "id": "002-data-engineering-intern",
+  "source": "synthetic",
+  "posting": "Nordlicht Analytics is hiring a Data Engineering Intern in Hamburg for 6 months, full-time. You will build batch pipelines with Apache Spark and orchestrate them with Apache Airflow. Requirements: strong Python and SQL, first experience with Spark and Airflow, fluent English. You are a team player with great communication skills and a hands-on mentality. Experience with dbt or Snowflake is a plus.",
+  "expected": {
+    "job_title": "Data Engineering Intern",
+    "company": "Nordlicht Analytics",
+    "required_skills": [
+      "Python",
+      "SQL",
+      "Apache Spark",
+      "Apache Airflow"
+    ],
+    "nice_to_have_skills": [
+      "dbt",
+      "Snowflake"
+    ],
+    "languages": [
+      "English"
+    ]
+  }
+}

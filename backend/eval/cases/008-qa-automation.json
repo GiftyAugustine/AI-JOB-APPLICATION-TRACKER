@@ -1,0 +1,22 @@
+{
+  "id": "008-qa-automation",
+  "source": "synthetic",
+  "posting": "Brückner Test Systems, Munich: Working Student QA Automation (m/w/d), up to 20 hours per week. Write automated tests in Python using pytest and Selenium and integrate them into Jenkins. We expect solid Python skills and experience with pytest. Selenium and Jenkins knowledge is required. Robot Framework experience would be nice. Languages: English and German (B2).",
+  "expected": {
+    "job_title": "Working Student QA Automation",
+    "company": "Brückner Test Systems",
+    "required_skills": [
+      "Python",
+      "pytest",
+      "Selenium",
+      "Jenkins"
+    ],
+    "nice_to_have_skills": [
+      "Robot Framework"
+    ],
+    "languages": [
+      "English",
+      "German"
+    ]
+  }
+}

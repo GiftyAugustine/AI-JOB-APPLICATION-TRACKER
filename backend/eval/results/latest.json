@@ -1,0 +1,227 @@
+{
+  "model": "openai/gpt-oss-20b",
+  "cases": 10,
+  "failed": [],
+  "metrics": {
+    "required_skills": {
+      "precision": 0.9347826086956522,
+      "recall": 0.8269230769230769,
+      "f1": 0.8775510204081632
+    },
+    "nice_to_have_skills": {
+      "precision": 0.9473684210526315,
+      "recall": 0.9473684210526315,
+      "f1": 0.9473684210526315
+    },
+    "all_skills": {
+      "precision": 0.9384615384615385,
+      "recall": 0.8591549295774648,
+      "f1": 0.8970588235294118
+    },
+    "languages": {
+      "precision": 1.0,
+      "recall": 0.8666666666666667,
+      "f1": 0.9285714285714286
+    }
+  },
+  "predictions": {
+    "001-backend-working-student": {
+      "job_title": "Working Student Backend Development (m/f/d)",
+      "company": "DataFlow GmbH",
+      "location": "Munich, hybrid",
+      "working_hours": "16-20 hours per week",
+      "languages": [
+        "English (C1)"
+      ],
+      "required_skills": [
+        "Python",
+        "FastAPI",
+        "PostgreSQL",
+        "Docker",
+        "Kubernetes",
+        "SQL",
+        "Git",
+        "REST APIs",
+        "Testing"
+      ],
+      "nice_to_have_skills": [
+        "AWS",
+        "React",
+        "TypeScript"
+      ]
+    },
+    "002-data-engineering-intern": {
+      "job_title": "Data Engineering Intern",
+      "company": "Nordlicht Analytics",
+      "location": "Hamburg",
+      "working_hours": "full-time",
+      "languages": [
+        "English (fluent)"
+      ],
+      "required_skills": [
+        "Python",
+        "SQL",
+        "Apache Spark",
+        "Apache Airflow"
+      ],
+      "nice_to_have_skills": [
+        "dbt",
+        "Snowflake"
+      ]
+    },
+    "003-werkstudent-java-de": {
+      "job_title": "Werkstudent Softwareentwicklung Java (m/w/d)",
+      "company": "Alpenwerk Systems GmbH",
+      "location": "Regensburg, Germany",
+      "working_hours": "15-20 hours/week",
+      "languages": [
+        "German (B2)",
+        "English"
+      ],
+      "required_skills": [
+        "Java",
+        "Spring Boot",
+        "JUnit",
+        "SQL",
+        "Git"
+      ],
+      "nice_to_have_skills": [
+        "Docker",
+        "Kubernetes"
+      ]
+    },
+    "004-ml-working-student": {
+      "job_title": "Working Student Machine Learning Engineering",
+      "company": "Visiona AI",
+      "location": "Berlin, fully remote possible",
+      "working_hours": "20 hours/week",
+      "languages": [
+        "English (C1)"
+      ],
+      "required_skills": [
+        "Python",
+        "PyTorch",
+        "Deep Learning"
+      ],
+      "nice_to_have_skills": [
+        "Hugging Face Transformers",
+        "Kubernetes"
+      ]
+    },
+    "005-frontend-intern": {
+      "job_title": "Frontend Developer Intern",
+      "company": "Pixelhafen GmbH",
+      "location": "Cologne",
+      "working_hours": "",
+      "languages": [
+        "English"
+      ],
+      "required_skills": [
+        "TypeScript",
+        "React",
+        "HTML",
+        "CSS",
+        "Git"
+      ],
+      "nice_to_have_skills": [
+        "Next.js",
+        "Figma"
+      ]
+    },
+    "006-devops-no-company": {
+      "job_title": "Working Student DevOps (all genders)",
+      "company": "",
+      "location": "near Stuttgart",
+      "working_hours": "20 hours per week",
+      "languages": [
+        "English"
+      ],
+      "required_skills": [
+        "Linux",
+        "Bash scripting",
+        "CI/CD",
+        "Terraform",
+        "GitLab CI"
+      ],
+      "nice_to_have_skills": [
+        "Microsoft Azure",
+        "Ansible"
+      ]
+    },
+    "007-ai-agents-working-student": {
+      "job_title": "Working Student AI Agents (m/f/d)",
+      "company": "Kontor Logistics",
+      "location": "Bremen, hybrid",
+      "working_hours": "16 hours/week",
+      "languages": [
+        "English (C1)"
+      ],
+      "required_skills": [
+        "Python",
+        "practical experience with LLMs and prompt engineering",
+        "REST APIs"
+      ],
+      "nice_to_have_skills": [
+        "Docker",
+        "vector databases such as Qdrant"
+      ]
+    },
+    "008-qa-automation": {
+      "job_title": "Working Student QA Automation (m/w/d)",
+      "company": "Br\u00fcckner Test Systems",
+      "location": "Munich",
+      "working_hours": "up to 20 hours per week",
+      "languages": [
+        "English",
+        "German (B2)"
+      ],
+      "required_skills": [
+        "Python",
+        "pytest",
+        "Selenium",
+        "Jenkins"
+      ],
+      "nice_to_have_skills": [
+        "Robot Framework"
+      ]
+    },
+    "009-werkstudent-datenanalyse-de": {
+      "job_title": "Werkstudent Datenanalyse (m/w/d)",
+      "company": "Stadtwerke Donautal",
+      "location": "Passau",
+      "working_hours": "12-18 hours/week",
+      "languages": [
+        "German (C1)",
+        "English (good)"
+      ],
+      "required_skills": [
+        "SQL",
+        "Python",
+        "Excel",
+        "Power BI"
+      ],
+      "nice_to_have_skills": [
+        "Tableau"
+      ]
+    },
+    "010-cloud-backend-synonyms": {
+      "job_title": "Cloud Backend Intern",
+      "company": "Quanta Labs",
+      "location": "Frankfurt",
+      "working_hours": "full-time",
+      "languages": [
+        "English"
+      ],
+      "required_skills": [
+        "Node.js",
+        "TypeScript",
+        "PostgreSQL",
+        "Kubernetes"
+      ],
+      "nice_to_have_skills": [
+        "Golang",
+        "Terraform"
+      ]
+    }
+  }
+}
