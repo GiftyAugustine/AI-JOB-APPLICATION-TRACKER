@@ -6,14 +6,9 @@ A full-stack web app that turns a pasted job posting into structured requirement
 
 **React + TypeScript · FastAPI · PostgreSQL · JWT · LLM structured outputs · Docker · GitHub Actions**
 
-<!--
-Screenshots: run the app locally, take screenshots (Cmd + Shift + 4 on macOS),
-save them as docs/screenshots/analyze.png and docs/screenshots/dashboard.png,
-then remove this comment block and the comment markers around the images below.
+![Analyzing a real job posting: extracted requirements, match score and missing skills](docs/screenshots/analyze.png)
 
-![Analyze a job posting](docs/screenshots/analyze.png)
-![Application dashboard](docs/screenshots/dashboard.png)
--->
+![A high match score on a role with few technical requirements](docs/screenshots/analyze-high-match.png)
 
 ---
 
