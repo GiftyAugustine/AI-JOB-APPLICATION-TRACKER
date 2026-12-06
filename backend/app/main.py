@@ -11,14 +11,18 @@ from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.db import get_db
+from app.routers import auth
 
 settings = get_settings()
 
 # The FastAPI object. title/version appear on the auto-generated docs at /docs.
-app = FastAPI(title=settings.app_name, version="0.1.0")
+app = FastAPI(title=settings.app_name, version="0.2.0")
+
+# Plug in the routers. Each one brings its own group of endpoints.
+app.include_router(auth.router)
 
 
-@app.get("/health")
+@app.get("/health", tags=["health"])
 def health() -> dict[str, str]:
     """Liveness check: answers if the web server is running.
 
@@ -28,7 +32,12 @@ def health() -> dict[str, str]:
     return {"status": "ok", "environment": settings.environment}
 
 
-@app.get("/health/db")
+@app.get(
+    "/health/db",
+    tags=["health"],
+    # Document the 503 so it shows on /docs instead of "Undocumented".
+    responses={503: {"description": "Database unreachable"}},
+)
 def health_db(db: Session = Depends(get_db)) -> dict[str, str]:
     """Readiness check: proves the app can actually reach PostgreSQL.
 

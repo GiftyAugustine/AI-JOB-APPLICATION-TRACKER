@@ -2,12 +2,19 @@
 fastapi>=0.115
 uvicorn[standard]>=0.30
 
-# Database: ORM + PostgreSQL driver (psycopg 3)
+# Database: ORM + PostgreSQL driver (psycopg 3) + migrations
 sqlalchemy>=2.0
 psycopg[binary]>=3.2
+alembic>=1.13
 
 # Settings from environment variables
 pydantic-settings>=2.4
+
+# Authentication (Milestone 2)
+pyjwt>=2.8               # create and verify JWT tokens
+pwdlib[argon2]>=0.2      # password hashing with Argon2
+email-validator>=2.0     # needed by Pydantic's EmailStr
+python-multipart>=0.0.9  # needed to read the login form fields
 
 # Testing (TestClient needs httpx)
 pytest>=8.0

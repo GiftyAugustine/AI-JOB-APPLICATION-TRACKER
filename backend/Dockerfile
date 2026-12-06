@@ -17,6 +17,9 @@ COPY . .
 
 EXPOSE 8000
 
+# On start: first bring the database schema up to date, THEN start the server.
+# "&&" = only start the server if the migrations succeeded.
+# Doing this at start-up means the cloud deployment migrates itself too.
 # 0.0.0.0 = listen on all network interfaces, so it is reachable from outside
 # the container (127.0.0.1 would only be reachable from inside it).
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"]

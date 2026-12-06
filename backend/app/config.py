@@ -1,10 +1,10 @@
 """
 App settings, read from environment variables (or a .env file).
 
-Why: secrets and environment-specific values (database password, later the
-LLM API key and JWT secret) must never be hard-coded in the source. The same
-code then runs on your laptop, in Docker and in the cloud, only the
-environment variables change. This is the "config" rule of the 12-factor app.
+Why: secrets and environment-specific values (database password, JWT secret,
+later the LLM API key) must never be hard-coded in the source. The same code
+then runs on your laptop, in Docker and in the cloud, only the environment
+variables change. This is the "config" rule of the 12-factor app.
 """
 from functools import lru_cache
 
@@ -22,6 +22,14 @@ class Settings(BaseSettings):
     # "postgresql+psycopg" tells SQLAlchemy: database = PostgreSQL,
     # driver = psycopg (version 3).
     database_url: str = "postgresql+psycopg://tracker:tracker@localhost:5432/tracker"
+
+    # --- Authentication (new in Milestone 2) ---
+    # The secret used to SIGN login tokens. Anyone who knows it can create
+    # valid tokens, so in the cloud we will set a long random value through an
+    # environment variable. This default is only for local development.
+    jwt_secret_key: str = "dev-only-secret-key-change-me-in-production-0123456789"
+    # How long a login token stays valid. Short = safer if a token is stolen.
+    access_token_expire_minutes: int = 60
 
     # Read a local .env file if one exists; ignore unknown variables.
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
