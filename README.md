@@ -2,13 +2,13 @@
 
 Paste a job posting, let an LLM extract the requirements as structured data, see how well they match your skills, and track every application in one dashboard.
 
-> Status: Milestone 5 (evaluation set and accuracy metrics) complete. Demo link coming with deployment.
+> Status: Milestone 6 (React front-end) complete. Demo link coming with deployment.
 
 ## Tech stack
 
 | Layer | Tools |
 |---|---|
-| Front-end | React, TypeScript (planned) |
+| Front-end | React 19, TypeScript, Vite, React Router |
 | Back-end | FastAPI, Python 3.12 |
 | Database | PostgreSQL 16, SQLAlchemy 2, Alembic migrations |
 | Auth | JWT bearer tokens, Argon2 password hashing |
@@ -26,7 +26,10 @@ docker compose up --build
 ```
 
 On start-up the API container first applies database migrations (`alembic upgrade head`), then starts the server.
-Open http://localhost:8000/docs for the interactive API docs.
+- App: http://localhost:5173
+- API docs: http://localhost:8000/docs
+
+The front-end's Vite dev server forwards `/api/*` requests to the backend, so the browser talks to a single origin (no CORS setup needed in development).
 
 ## Run tests
 
@@ -75,7 +78,6 @@ The extraction is measured against a hand-labelled set of job postings (`backend
 docker compose run --rm api python -m eval.run_eval
 ```
 
-<!-- Paste the table from backend/eval/results/latest.md here after a run -->
 | Field | Baseline F1 (prompt v1) | F1 (prompt v2) |
 |---|---|---|
 | required_skills | 0.88 | 0.98 |
@@ -84,12 +86,20 @@ docker compose run --rm api python -m eval.run_eval
 | languages | 0.93 | 1.00 |
 
 10 synonym-heavy, partly German postings, model `openai/gpt-oss-20b` via Groq. Prompt v2 added rules for the three error patterns found in the baseline run (phrases instead of skill names, technologies outside the requirements section, optional languages). The prompt examples were deliberately not taken from the test set, to avoid data leakage. Run-to-run variation of the same prompt was about ±0.02 F1. Since the prompt was tuned on this same set, results on unseen postings may be lower.
-
 Latest results: see [`backend/eval/results/latest.md`](backend/eval/results/latest.md). Labelling rules: [`backend/eval/README.md`](backend/eval/README.md).
 
 ## Project structure
 
 ```
+frontend/
+├── src/
+│   ├── main.tsx         # entry point: router + auth provider
+│   ├── App.tsx          # layout, navigation, routes, route guard
+│   ├── api.ts           # all backend calls: token, JSON, errors
+│   ├── auth.tsx         # login state (React Context)
+│   ├── types.ts         # TypeScript types mirroring the API schemas
+│   └── pages/           # Login, Dashboard, Analyze, Skills
+└── vite.config.ts       # dev server + /api proxy
 backend/
 ├── app/
 │   ├── main.py          # FastAPI app, health endpoints, router setup
@@ -119,5 +129,5 @@ backend/
 - [x] Milestone 3: applications table and CRUD endpoints (each user sees only their own)
 - [x] Milestone 4: LLM requirement extraction and skill-gap analysis
 - [x] Milestone 5: evaluation set and accuracy metrics
-- [ ] Milestone 6: React front-end and dashboard
+- [x] Milestone 6: React front-end and dashboard
 - [ ] Milestone 7: CI with GitHub Actions and cloud deployment

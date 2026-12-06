@@ -36,5 +36,24 @@ services:
       db:
         condition: service_healthy    # wait until the healthcheck above passes
 
+  frontend:
+    # No Dockerfile needed for development: the official Node image runs
+    # the Vite dev server directly on your code.
+    image: node:22-alpine
+    working_dir: /app
+    # npm install: download packages (fast after the first time)
+    # npm run dev: start Vite; changes to your code reload the page automatically
+    command: sh -c "npm install && npm run dev"
+    environment:
+      API_URL: http://api:8000   # where Vite's proxy sends /api requests
+    volumes:
+      - ./frontend:/app                          # your code, live from your laptop
+      - frontend_node_modules:/app/node_modules  # packages stay INSIDE Docker, not in your folder
+    ports:
+      - "5173:5173"
+    depends_on:
+      - api
+
 volumes:
   pgdata:
+  frontend_node_modules:
