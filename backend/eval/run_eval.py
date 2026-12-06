@@ -172,6 +172,10 @@ def main() -> None:
     # Save results: Markdown for humans (README), JSON for later comparison
     RESULTS_DIR.mkdir(exist_ok=True)
     (RESULTS_DIR / "latest.md").write_text(report, encoding="utf-8")
+    # Also keep a timestamped copy, so earlier runs aren't overwritten and you
+    # can compare "before" and "after" a change.
+    stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d_%H%M")
+    (RESULTS_DIR / f"{stamp}.md").write_text(report, encoding="utf-8")
     summary = {
         "model": settings.llm_model,
         "cases": len(cases),
@@ -183,7 +187,7 @@ def main() -> None:
         "predictions": {row["id"]: row["predicted"] for row in rows},
     }
     (RESULTS_DIR / "latest.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
-    print(f"Saved {RESULTS_DIR / 'latest.md'} and latest.json")
+    print(f"Saved latest.md, latest.json and {stamp}.md in {RESULTS_DIR}")
 
 
 # Only run main() when the file is executed, not when it is imported (e.g. by tests)

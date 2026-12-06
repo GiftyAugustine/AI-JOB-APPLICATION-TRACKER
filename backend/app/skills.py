@@ -56,6 +56,8 @@ SYNONYMS: dict[str, str] = {
     "restful apis": "rest apis",
     "github action": "github actions",
     "docker compose": "docker",
+    "bash scripting": "bash",
+    "shell scripting (bash)": "bash",
     "sql server": "microsoft sql server",
     "mssql": "microsoft sql server",
 }

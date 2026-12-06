@@ -22,15 +22,33 @@ from app.schemas import JobRequirements
 
 # The "system" message sets the model's task and rules for every request.
 # Clear, specific rules give much more consistent results than a vague ask.
+# Version 2: rules added after the first evaluation run showed three error
+# patterns (phrases instead of skill names, technologies outside the
+# requirements section missed, optional languages skipped).
+# NOTE: the examples are deliberately NOT taken from the evaluation cases.
+# Copying test postings into the prompt would make the scores look better
+# without making the model better ("data leakage").
 SYSTEM_PROMPT = """You extract structured requirements from job postings.
 
 Rules:
 - Use ONLY information stated in the posting. Never guess or add skills.
-- Skills: short, standard names (e.g. "Python", "PostgreSQL", "Docker", "REST APIs").
-  One skill per list item. Technical skills and tools only, not soft skills.
-- required_skills: described as required, must-have, or expected.
-- nice_to_have_skills: described as a plus, nice to have, preferred, or ideally.
-- languages: human languages only (e.g. "English (C1)", "German (B2)").
+- Read the WHOLE posting: tasks, tech stack and requirements. A technology named
+  anywhere is required, unless it is marked as optional (see nice_to_have_skills).
+- Each skill is a SHORT name (usually 1-3 words) of a technology, tool, framework,
+  programming language or named method. Never copy a phrase or sentence.
+  Split phrases into separate skills, for example:
+    "hands-on experience with Kafka and stream processing" -> "Kafka", "Stream Processing"
+    "a message broker such as RabbitMQ" -> "RabbitMQ"
+    "PowerShell scripting" -> "PowerShell"
+    "TS/React" -> "TypeScript", "React"
+  Write out abbreviations of products: "AWS" stays, but "MSSQL" -> "Microsoft SQL Server".
+- Do NOT list generic activities ("Testing", "Debugging", "Documentation"),
+  soft skills ("teamwork"), degrees or years of experience.
+- required_skills: everything not marked as optional.
+- nice_to_have_skills: marked as a plus, nice to have, preferred, ideally, bonus,
+  wünschenswert or von Vorteil.
+- languages: EVERY human language mentioned, including ones marked as a plus,
+  with the level if stated (e.g. "English (C1)", "German (B1)").
 - If a text field is not stated, use an empty string. If a list has no items, use [].
 - The posting may be in English or German; always answer in English.
 Return only the JSON object."""

@@ -11,6 +11,7 @@ def test_normalize_synonyms():
     assert normalize_skill("Postgres") == normalize_skill("PostgreSQL")
     assert normalize_skill("JS") == normalize_skill("JavaScript")
     assert normalize_skill("k8s") == normalize_skill("Kubernetes")
+    assert normalize_skill("Bash scripting") == normalize_skill("Bash")
 
 
 def test_dedupe_keeps_first_spelling_and_order():

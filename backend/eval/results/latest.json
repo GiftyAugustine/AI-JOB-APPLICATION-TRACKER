@@ -4,24 +4,24 @@
   "failed": [],
   "metrics": {
     "required_skills": {
-      "precision": 0.9347826086956522,
-      "recall": 0.8269230769230769,
-      "f1": 0.8775510204081632
+      "precision": 1.0,
+      "recall": 0.9615384615384616,
+      "f1": 0.9803921568627451
     },
     "nice_to_have_skills": {
-      "precision": 0.9473684210526315,
-      "recall": 0.9473684210526315,
-      "f1": 0.9473684210526315
+      "precision": 0.95,
+      "recall": 1.0,
+      "f1": 0.9743589743589743
     },
     "all_skills": {
-      "precision": 0.9384615384615385,
-      "recall": 0.8591549295774648,
-      "f1": 0.8970588235294118
+      "precision": 0.9857142857142858,
+      "recall": 0.971830985915493,
+      "f1": 0.9787234042553192
     },
     "languages": {
       "precision": 1.0,
-      "recall": 0.8666666666666667,
-      "f1": 0.9285714285714286
+      "recall": 1.0,
+      "f1": 1.0
     }
   },
   "predictions": {
@@ -31,7 +31,8 @@
       "location": "Munich, hybrid",
       "working_hours": "16-20 hours per week",
       "languages": [
-        "English (C1)"
+        "English (C1)",
+        "German (B1)"
       ],
       "required_skills": [
         "Python",
@@ -41,8 +42,7 @@
         "Kubernetes",
         "SQL",
         "Git",
-        "REST APIs",
-        "Testing"
+        "REST API"
       ],
       "nice_to_have_skills": [
         "AWS",
@@ -56,7 +56,7 @@
       "location": "Hamburg",
       "working_hours": "full-time",
       "languages": [
-        "English (fluent)"
+        "English"
       ],
       "required_skills": [
         "Python",
@@ -72,8 +72,8 @@
     "003-werkstudent-java-de": {
       "job_title": "Werkstudent Softwareentwicklung Java (m/w/d)",
       "company": "Alpenwerk Systems GmbH",
-      "location": "Regensburg, Germany",
-      "working_hours": "15-20 hours/week",
+      "location": "Regensburg",
+      "working_hours": "15-20 hours per week",
       "languages": [
         "German (B2)",
         "English"
@@ -81,9 +81,9 @@
       "required_skills": [
         "Java",
         "Spring Boot",
-        "JUnit",
         "SQL",
-        "Git"
+        "Git",
+        "JUnit"
       ],
       "nice_to_have_skills": [
         "Docker",
@@ -101,7 +101,8 @@
       "required_skills": [
         "Python",
         "PyTorch",
-        "Deep Learning"
+        "Deep Learning",
+        "MLflow"
       ],
       "nice_to_have_skills": [
         "Hugging Face Transformers",
@@ -111,7 +112,7 @@
     "005-frontend-intern": {
       "job_title": "Frontend Developer Intern",
       "company": "Pixelhafen GmbH",
-      "location": "Cologne",
+      "location": "Cologne, Germany",
       "working_hours": "",
       "languages": [
         "English"
@@ -134,7 +135,8 @@
       "location": "near Stuttgart",
       "working_hours": "20 hours per week",
       "languages": [
-        "English"
+        "English",
+        "German (B1)"
       ],
       "required_skills": [
         "Linux",
@@ -158,12 +160,16 @@
       ],
       "required_skills": [
         "Python",
-        "practical experience with LLMs and prompt engineering",
-        "REST APIs"
+        "LangChain",
+        "LLMs",
+        "Prompt Engineering",
+        "REST APIs",
+        "RAG"
       ],
       "nice_to_have_skills": [
         "Docker",
-        "vector databases such as Qdrant"
+        "Qdrant",
+        "Vector Databases"
       ]
     },
     "008-qa-automation": {
@@ -192,7 +198,7 @@
       "working_hours": "12-18 hours/week",
       "languages": [
         "German (C1)",
-        "English (good)"
+        "English"
       ],
       "required_skills": [
         "SQL",
@@ -215,8 +221,9 @@
       "required_skills": [
         "Node.js",
         "TypeScript",
-        "PostgreSQL",
-        "Kubernetes"
+        "Postgres",
+        "Kubernetes",
+        "GCP"
       ],
       "nice_to_have_skills": [
         "Golang",
